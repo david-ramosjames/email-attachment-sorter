@@ -39,7 +39,8 @@ import {
 } from '../utils/autoLearnHints.js';
 import { captureMedicalRecordsAfterApprove } from './medicalRecordsCaptureService.js';
 import { captureCaseExpensesAfterApprove } from './caseExpensesCaptureService.js';
-import { extractDocumentExcerpt } from './documentExtractor.js';
+import { signalDocument } from './knowledgeInbox.js';
+import { extractDocumentExcerpt, type DocumentExtractionResult } from './documentExtractor.js';
 import {
   clearTempStorageForItems,
   scheduleTempStorageDeletionAfterRouted,
@@ -510,6 +511,7 @@ function scheduleMedicalRecordsCapture(opts: {
   dropboxPath: string;
   dropboxFileId?: string;
   fileBuffer?: Buffer;
+  extraction?: DocumentExtractionResult | null;
   slackUserId: string;
 }): void {
   void captureMedicalRecordsAfterApprove(opts).catch((err) => {
@@ -528,6 +530,7 @@ function scheduleCaseExpensesCapture(opts: {
   dropboxPath: string;
   dropboxFileId?: string;
   fileBuffer?: Buffer;
+  extraction?: DocumentExtractionResult | null;
   slackUserId: string;
 }): void {
   void captureCaseExpensesAfterApprove(opts).catch((err) => {
@@ -810,8 +813,9 @@ export async function handleApprove(
       throw err;
     }
 
+    let extracted: DocumentExtractionResult | null = null;
     try {
-      const extracted = await extractDocumentExcerpt(
+      extracted = await extractDocumentExcerpt(
         buffer,
         batchItem.attachment_mime_type ?? '',
         batchItem.attachment_filename
@@ -823,7 +827,7 @@ export async function handleApprove(
       /* optional — email text still used for Cause extraction */
     }
 
-    let upload: { path: string; id: string; folderCreated: boolean };
+    let upload: { path: string; id: string; rev: string; folderCreated: boolean };
     try {
       upload = await uploadFileToDropbox(folderPath, dropboxFilename, buffer);
     } catch (err) {
@@ -861,6 +865,7 @@ export async function handleApprove(
       throw err;
     }
 
+    void signalDocument(caseNumber, upload, extracted);
     const permalink = await generateDropboxPermalink(upload.path);
 
     const saved = await updateFileSorterItem(batchItem.id, {
@@ -911,6 +916,7 @@ export async function handleApprove(
       folderPath,
       dropboxPath: upload.path,
       dropboxFileId: upload.id,
+      extraction: extracted,
       fileBuffer: buffer,
       slackUserId,
     });
@@ -920,6 +926,7 @@ export async function handleApprove(
       folderPath,
       dropboxPath: upload.path,
       dropboxFileId: upload.id,
+      extraction: extracted,
       fileBuffer: buffer,
       slackUserId,
     });

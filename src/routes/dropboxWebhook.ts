@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { Router } from 'express';
 import { getEnv } from '../config/env.js';
+import {queueDocumentChanges} from '../services/documentChangeQueue.js';
 import { triggerEvidenceChanges } from '../services/evidencePhotoSyncService.js';
 import { logger } from '../utils/logger.js';
 
@@ -40,4 +41,5 @@ dropboxWebhookRouter.post('/webhooks/dropbox', (req, res) => {
   res.sendStatus(200);
 
   setImmediate(() => triggerEvidenceChanges('webhook'));
+  setImmediate(() => void queueDocumentChanges());
 });

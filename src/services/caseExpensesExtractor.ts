@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import {
@@ -197,7 +198,7 @@ export async function extractCaseExpenses(opts: {
     ? `Expenses vendor folder hint: ${opts.vendorFolderHint.trim()}\n`
     : '';
 
-  const response = await getOpenAI().chat.completions.create({
+  const response = await sorterCompletion(getOpenAI(), 'text', {
     model: getEnv().OPENAI_MODEL,
     temperature: 0,
     response_format: {

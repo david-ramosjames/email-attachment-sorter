@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import { MAX_DOCUMENT_EXCERPT_CHARS } from '../constants/classification.js';
@@ -34,7 +35,7 @@ export async function extractTextWithVision(
     },
   }));
 
-  const response = await getOpenAI().chat.completions.create({
+  const response = await sorterCompletion(getOpenAI(), 'vision', {
     model,
     temperature: 0,
     max_tokens: 2500,
@@ -55,7 +56,7 @@ export async function extractTextWithVision(
 
   const text = response.choices[0]?.message?.content?.trim() ?? '';
   logger.info('Vision text extraction complete', {
-    model,
+    model: response.model ?? model,
     pages: imageBuffers.length,
     chars: text.length,
   });

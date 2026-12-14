@@ -106,5 +106,5 @@ export async function saveEvidencePhotoSettings(
 
 export function resolveEvidenceModel(settings: EvidencePhotoSettings): string {
   const env = getEnv();
-  return settings.model || env.OPENAI_VISION_MODEL || env.OPENAI_MODEL;
+  return settings.model || process.env.SORTER_VISION_MODEL?.trim() || env.OPENAI_VISION_MODEL || env.OPENAI_MODEL;
 }

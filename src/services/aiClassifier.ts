@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import {
@@ -189,7 +190,7 @@ async function identifyCase(
   ctx: MatchContext,
   catalog: CaseCatalogForAi
 ): Promise<CaseIdentificationResult> {
-  const response = await getOpenAI().chat.completions.create({
+  const response = await sorterCompletion(getOpenAI(), 'text', {
     model: getEnv().OPENAI_MODEL,
     temperature: 0,
     response_format: {
@@ -227,7 +228,7 @@ async function classifyFolder(
     ? `Assigned case (DO NOT CHANGE): case_number="${suggestedCaseNumber}", client="${caseResult.client_name ?? 'unknown'}", case_confidence=${caseResult.case_confidence}\n${stageLine}`
     : 'Assigned case: none (suggested_case_number is null — folder may be Intake or null)';
 
-  const response = await getOpenAI().chat.completions.create({
+  const response = await sorterCompletion(getOpenAI(), 'text', {
     model: getEnv().OPENAI_MODEL,
     temperature: 0.1,
     response_format: {

@@ -1,3 +1,4 @@
+import {queueDocumentChanges} from './services/documentChangeQueue.js';
 import { createApp } from './app.js';
 import { getEnv } from './config/env.js';
 import { dropboxAuthMode, ensureDropboxAccessToken } from './services/dropboxAuth.js';
@@ -51,6 +52,7 @@ app.listen(env.PORT, () => {
     startDropboxSyncScheduler(env.DROPBOX_SYNC_INTERVAL_MINUTES);
     setEvidencePendingListener(() => triggerEvidenceAnalysis('sync'));
     startEvidencePhotoSyncScheduler();
+    void queueDocumentChanges();
     startEvidencePhotoAnalysisScheduler();
     ensureDropboxAccessToken().catch((err) => {
       logger.error('Dropbox token warmup failed', { err: String(err) });

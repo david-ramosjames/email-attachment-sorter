@@ -10,7 +10,7 @@ export function buildCaseExpensesExtractionPrompt(): string {
 
 These are NON-MEDICAL case costs filed in the firm's Expenses folder, such as:
 * Investigation / surveillance invoices
-* Medical records retrieval (copy service) invoices
+* Medical records retrieval (copy service) invoices and receipts. A fee paid by the firm to a records vendor for copying records is a records_retrieval expense. Extract the vendor, amount and payment status even if the description includes the word medical.
 * Court filing fees, process server, subpoena costs
 * Expert witness invoices (non-medical)
 * Travel, lodging, photocopy, shipping receipts
