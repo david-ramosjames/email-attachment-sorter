@@ -591,7 +591,7 @@ export async function uploadFileToDropbox(
   folderPath: string,
   filename: string,
   contents: Buffer
-): Promise<{ path: string; id: string; folderCreated: boolean }> {
+): Promise<{ path: string; id: string; rev: string; folderCreated: boolean }> {
   const normalized = folderPath.startsWith('/') ? folderPath : `/${folderPath}`;
   const folderCreated = await ensureFolderExists(normalized);
   const fullPath = `${normalized}/${filename}`.replace(/\/+/g, '/');
@@ -614,7 +614,7 @@ export async function uploadFileToDropbox(
     );
     return {
       path: response.result.path_display ?? fullPath,
-      id: response.result.id,
+      id: response.result.id, rev: response.result.rev,
     };
   };
 
@@ -642,7 +642,7 @@ export async function uploadFileToDropbox(
       );
       return {
         path: finished.result.path_display ?? fullPath,
-        id: finished.result.id,
+        id: finished.result.id, rev: finished.result.rev,
       };
     }
 
@@ -703,7 +703,7 @@ export async function uploadFileToDropbox(
     );
     return {
       path: finished.result.path_display ?? fullPath,
-      id: finished.result.id,
+      id: finished.result.id, rev: finished.result.rev,
     };
   };
 

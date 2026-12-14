@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import { requireClientSupabase } from '../db/clientSupabase.js';
@@ -198,8 +199,8 @@ type CaptionMessages = OpenAI.Chat.Completions.ChatCompletionMessageParam[];
 async function requestCaption(
   messages: CaptionMessages
 ): Promise<{ analysis: Omit<PhotoAnalysis, 'model'>; raw: string; model: string }> {
-  const model = analysisModel();
-  const response = await getOpenAI().chat.completions.create({
+  const model = settings.model || getEnv().OPENAI_VISION_MODEL || getEnv().OPENAI_MODEL;
+  const response = await sorterCompletion(getOpenAI(), settings.model ? 'explicit' : 'vision', {
     model,
     temperature: 0,
     max_tokens: 400,

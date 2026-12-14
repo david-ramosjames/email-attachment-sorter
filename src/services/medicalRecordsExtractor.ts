@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import {
@@ -274,7 +275,7 @@ export async function extractMedicalBillingLines(opts: {
   }
 
   const hint = opts.providerFolderHint?.trim() || '';
-  const response = await getOpenAI().chat.completions.create({
+  const response = await sorterCompletion(getOpenAI(), 'medical', {
     model: getEnv().OPENAI_MODEL,
     temperature: 0,
     response_format: {

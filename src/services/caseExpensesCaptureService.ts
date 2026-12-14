@@ -49,6 +49,7 @@ export async function captureCaseExpensesAfterApprove(opts: {
   folderPath: string;
   dropboxPath: string;
   dropboxFileId?: string;
+  extraction?: DocumentExtractionResult | null;
   fileBuffer?: Buffer;
   slackUserId?: string;
 }): Promise<void> {
@@ -94,7 +95,7 @@ export async function captureCaseExpensesAfterApprove(opts: {
     return;
   }
 
-  const extracted = await extractDocumentExcerpt(
+  const extracted = opts.extraction ?? await extractDocumentExcerpt(
     buffer,
     opts.item.attachment_mime_type ?? '',
     opts.item.attachment_filename

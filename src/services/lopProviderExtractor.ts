@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 
@@ -17,7 +18,7 @@ export async function extractLopProvider(opts: {
   documentText: string;
 }): Promise<{ isLop: boolean; providerName: string | null; confidence: number }> {
   const openai = new OpenAI({ apiKey: getEnv().OPENAI_API_KEY });
-  const response = await openai.chat.completions.create({
+  const response = await sorterCompletion(openai, 'text', {
     model: getEnv().OPENAI_MODEL,
     temperature: 0,
     response_format: {

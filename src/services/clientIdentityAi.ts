@@ -1,3 +1,4 @@
+import { sorterCompletion } from './modelRouter.js';
 import OpenAI from 'openai';
 import { getEnv } from '../config/env.js';
 import { MAX_DOCUMENT_TEXT_FOR_AI } from '../constants/classification.js';
@@ -101,7 +102,7 @@ ${bodyForAi}
 Attachment filename: ${ctx.attachmentFilename}${siblings}${attachmentSection}${caseMatchingHintsPromptSection(ctx.caseMatchingHints)}${ctx.forwardedEmailContext ? `\n\nForwarded / original request:\n${ctx.forwardedEmailContext}` : ''}${ctx.externalFileUrl ? `\n\nExternal file link:\n${ctx.externalFileUrl}` : ''}`;
 
   try {
-    const response = await getOpenAI().chat.completions.create({
+    const response = await sorterCompletion(getOpenAI(), 'text', {
       model: getEnv().OPENAI_MODEL,
       temperature: 0,
       response_format: {
